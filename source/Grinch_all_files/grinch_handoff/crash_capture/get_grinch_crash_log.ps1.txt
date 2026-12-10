@@ -1,0 +1,6 @@
+# Run in PowerShell (Start menu > type "PowerShell" > Enter), paste the whole block, press Enter.
+# Saves the recent crash records for The Grinch (all exe names containing "Grinch") to a text file on your Desktop.
+Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error'} -MaxEvents 300 |
+  Where-Object { $_.Message -match 'Grinch' } |
+  Select-Object TimeCreated, Message | Format-List |
+  Out-File "$env:USERPROFILE\Desktop\grinch_crashes.txt" -Encoding utf8

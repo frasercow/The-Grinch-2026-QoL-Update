@@ -1,0 +1,8 @@
+00640564 t backdrop_made
+00640548 t cls_static
+00640000 t compute_res
+00640550 t heights
+006402a0 T vm_apply
+00640450 T vm_choose_size
+006400d0 T vm_sync
+006404b0 T vm_window_pos

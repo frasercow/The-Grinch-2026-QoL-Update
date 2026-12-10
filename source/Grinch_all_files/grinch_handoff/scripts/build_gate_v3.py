@@ -1,0 +1,73 @@
+import struct, sys, pefile
+SRC, DST = sys.argv[1], sys.argv[2]
+d = bytearray(open(SRC,'rb').read())
+pe = pefile.PE(SRC); base = pe.OPTIONAL_HEADER.ImageBase; text = pe.sections[0]
+va2off = lambda va: text.PointerToRawData + (va - base - text.VirtualAddress)
+rel = lambda end, tgt: struct.pack('<i', tgt - end)
+P32 = lambda v: struct.pack('<I', v)
+T, G, D = 0x63bf00, 0x63bf04, 0x63bf08   # T parity, G "inside gameplay loop", D "this iteration is draw-only"
+for a in (T,G,D): assert bytes(d).count(P32(a)) == 0, hex(a)
+
+def asm(start, parts):
+    out = b""
+    for p in parts:
+        if isinstance(p, tuple):
+            op, tgt = p; out += (b"\xe9" if op=="jmp" else b"\xe8") + rel(start+len(out)+5, tgt)
+        else: out += p
+    return out
+
+C1, S2, S3, S4, S5, C2, C3 = 0x47d260, 0x47d2a0, 0x47d2c0, 0x47d2e0, 0x47d300, 0x47d320, 0x47d360
+
+# cave 1: replaces 'call 0x45baa0' (input) at the top of game_tick; decides draw-only vs logic and sets D
+c1 = asm(C1, [
+    b"\xc6\x05"+P32(D)+b"\x00",     # mov byte [D],0
+    b"\x80\x3d"+P32(G)+b"\x00",     # cmp byte [G],0
+    b"\x74\x15",                    # je .orig
+    b"\x80\x35"+P32(T)+b"\x01",     # xor byte [T],1
+    b"\x75\x0c",                    # jnz .orig       (T==1 -> logic frame)
+    b"\xc6\x05"+P32(D)+b"\x01",     # mov byte [D],1  (draw-only frame)
+    ("jmp", 0x4011c6),              #   skip the input call
+    # .orig:
+    ("call", 0x45baa0),
+    ("jmp", 0x4011c6),
+]); assert len(c1) == 47, len(c1)
+
+def skipcave(start, func, resume):
+    c = asm(start, [b"\x80\x3d"+P32(D)+b"\x00", b"\x75\x05", ("call", func), ("jmp", resume)])
+    assert len(c) == 19; return c
+s2 = skipcave(S2, 0x427100, 0x4011ee)   # sound-buffer service
+s3 = skipcave(S3, 0x4265b0, 0x4011f3)   # music/stream state machine
+s4 = skipcave(S4, 0x406e90, 0x4011f8)
+s5 = skipcave(S5, 0x45ac40, 0x401259)   # entity update (the world step)
+
+c2 = asm(C2, [
+    b"\x80\x3d"+P32(G)+b"\x00", b"\x74\x24",       # G==0 -> .do_orig
+    b"\x80\x3d"+P32(D)+b"\x00", b"\x74\x0a",       # D==0 (logic) -> .do_gated
+    b"\xb8\x01\x00\x00\x00", ("jmp", 0x401357),    # draw-only: skip handler, eax=1
+    b"\xc6\x05"+P32(G)+b"\x00", ("call", 0x401490), ("jmp", 0x401357),   # .do_gated
+    ("call", 0x401490), ("jmp", 0x401357),                              # .do_orig
+]); assert len(c2) == 55, len(c2)
+
+c3 = asm(C3, [b"\xc6\x05"+P32(G)+b"\x01", ("call", 0x4011c0), b"\xc6\x05"+P32(G)+b"\x00", b"\xc3"])
+assert len(c3) == 20
+
+def hij(va, old, cave): return (va2off(va), bytes.fromhex(old), b"\xe9"+rel(va+5, cave))
+patches = [
+ (0x7e628, bytes.fromhex("8988083d"), bytes.fromhex("8988883c"), "scheduler period 1/30 -> 1/60"),
+ (va2off(C1), b"\0"*47, c1, "cave 1 (entry decision)"),
+ (va2off(S2), b"\0"*19, s2, "skip-cave: sound service 0x427100"),
+ (va2off(S3), b"\0"*19, s3, "skip-cave: stream state machine 0x4265b0"),
+ (va2off(S4), b"\0"*19, s4, "skip-cave: 0x406e90"),
+ (va2off(S5), b"\0"*19, s5, "skip-cave: entity update 0x45ac40"),
+ (va2off(C2), b"\0"*55, c2, "cave 2 (menu/pause handler)"),
+ (va2off(C3), b"\0"*20, c3, "cave 3 (gameplay-loop wrapper)"),
+]
+for va, old, cave, desc in ((0x4011c1,"e8daa80500",C1,"hijack: input call -> cave 1"),(0x4011e9,"e8125f0200",S2,"hijack: 0x427100 call"),
+        (0x4011ee,"e8bd530200",S3,"hijack: 0x4265b0 call"),(0x4011f3,"e8985c0000",S4,"hijack: 0x406e90 call"),
+        (0x401254,"e8e7990500",S5,"hijack: 0x45ac40 call"),(0x401352,"e839010000",C2,"hijack: 0x401490 call")):
+    o, ob, nb = hij(va, old, cave); patches.append((o, ob, nb, desc))
+patches.append((va2off(0x4143ef), bytes.fromhex("e8cccdfeff"), b"\xe8"+rel(0x4143ef+5, C3), "hijack: gameplay-loop call -> wrapper"))
+for off, old, new, desc in patches:
+    assert bytes(d[off:off+len(old)]) == old, f"unexpected bytes at {off:#x} ({desc})"
+    d[off:off+len(new)] = new; print(f"{desc:45s} file {off:#x} ({len(new)} bytes)")
+open(DST,'wb').write(d); print("wrote", DST)

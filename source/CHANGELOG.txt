@@ -1,0 +1,58 @@
+THE GRINCH (2000, PC) - WHAT WE CHANGED
+Personal-use patches to the community 16:9 exe. Every change is a byte patch; originals are never touched.
+Final files: TheGrinch_final.exe (everyday), TheGrinch_final_DEBUG.exe (log + crash traps), menu.men (goes in data\menu.men).
+(They are the same files as TheGrinch_analog_POOL_TEST.exe, TheGrinch_analog_POOL_LOG_TRAP_TEST.exe and menu_LOD.men.)
+
+1. WINDOW / MENU (early work, base exe)
+ - Intro splash screens skipped.
+ - Borderless window at your desktop size, no display mode change (works with a 4K TV).
+ - Menu scaled to fill the window; mouse position corrected to match.
+
+2. VIDEO MENU
+ - Aspect toggle: Widescreen 16:9 / Original 4:3.
+ - Modern resolution choices: Native (desktop), 720p, 1080p, 1440p, 2160p.
+ - menu.men text repaired (accents had been damaged in the copy you supplied).
+ - Level of Detail (Low / Medium / High) kept as the game's own setting.
+ - Draw distance option was tried (Normal / Far 1.5x / Max 2x / 3x) and then REMOVED: at 3x Whoville froze on load
+   because the game runs out of object slots. The exe and menu no longer contain it.
+
+3. EGG LIMIT
+ - Rotten egg limit raised from 200 to 800 (the game only clamped the HUD counter; saves keep the value).
+
+4. RENDERER
+ - Pinned to OpenGL (the game has no DirectX of its own). The software-renderer menu toggle is gone.
+   If OpenGL cannot start, the game still falls back to its software renderer.
+
+5. XBOX CONTROLLER (XInput) - replaces the old joystick option
+ - Works out of the box (xinput1_4.dll, falls back to xinput9_1_0.dll). The old "Joystick not supported on WinNT" block is bypassed.
+ - Buttons: A jump (and Pancake), X Bad Breath, B sneak, Y select gadget, RT action, LT aim (first view),
+   LB / RB camera left / right, Back/View = call Max (hero 2), Start = Book (menu). Stick clicks unbound.
+ - Controls menu says "Controller" instead of "Joystick"; the Book button is now rebindable and set to Start.
+ - Left stick: free-angle analog with a dead zone (~27%). Speed ramps from ~18% up to 100% at 70% push; the full RUN
+   animation plays at every speed (slower when pushed less). The game's own harsh analog dead zone is bypassed.
+ - Direction flags come from 22.5-degree angle sectors so climbing (Octopus device) and letting go of ledges work with the stick like the D-pad.
+ - D-pad moves at full speed. (History: first free-angle try felt bad, then an 8-way digital stick, now the analog version above.)
+ - Holding LT does NOT slow the stick (tried and removed; aiming is a toggle in this game).
+
+6. CRASH / FREEZE FIXES
+ - Whoville 3x hang and the gift-smashing freeze were the same bug: a fixed pool of 580 object slots ran out and the game's own
+   code then loops forever on purpose (addresses 0x45bf53, 0x46413c). Fix: pool enlarged by 200 slots (580 -> 780).
+   You played all of Whoville and then the whole game with no crashes after this.
+ - The problem existed for years in the original game; it was not caused by these patches.
+
+7. DEBUGGING TOOLS (DEBUG exe only)
+ - Logging: writes grinch_log.txt next to the exe (capped at 4000 lines).
+ - Freeze traps: the game's 20 "out of slots, spin forever" loops become instant crashes so Windows records the exact address.
+ - Never used for everyday play; the plain exe has neither.
+
+8. THINGS TRIED AND DROPPED
+ - 60 FPS (gated builds v1-v5a): parked/dead end (HUD flicker, blur). Not part of the final exe.
+ - Nitro egg cap: needs the .bze loader decoded; parked.
+ - 1px vertical line at the right edge: never diagnosed.
+ - Finding a missing Who Lake gift from the save: the save only stores on/off flags; would need the Who Lake level files (WLxxxx.bze) decoded.
+ - Upgrading the game's OpenGL: not worth it (it only uses 1997 OpenGL 1.1, which modern drivers still run).
+
+9. USEFUL FACTS
+ - Config file: bin\config.pc (renderer, language, size, details). Deleting it resets settings.
+ - Save files: bin\Savegame<N>.dat (764 bytes).
+ - Your game's folder needs menu.men from this set for the menus to match the exe.
