@@ -4,7 +4,7 @@
 
 A quality-of-life patch for the 2000 PC release of *The Grinch*: borderless widescreen at modern resolutions, Xbox controller support, and a fix for the Whoville / Power Plant freeze.
 
-![Whoville](screenshots/whoville.jpg)
+![Whoville](screenshots/whoville.png)
 
 ## Download & install
 
@@ -49,7 +49,7 @@ Back up your originals first. You need your own copy of the game; no game data i
 | | |
 |---|---|
 | ![Video menu](screenshots/video_menu.jpg) | ![Egg counter](screenshots/egg_counter.jpg) |
-| ![Grinch's lair](screenshots/grinch_lair.jpg) | ![Whoville](screenshots/whoville.jpg) |
+| ![Grinch's lair](screenshots/grinch_lair.png) | ![Whoville](screenshots/whoville.png) |
 
 ## Tips
 - Settings live in `bin\config.pc` (renderer, language, size, details). Delete it to reset.
