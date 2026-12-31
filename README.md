@@ -2,7 +2,7 @@
 
 > **This project was made using [Claude Code](https://claude.com/claude-code).** All reverse engineering, patching and testing tools were written by Claude Code; the game was play-tested by hand on Windows 11.
 
-A quality-of-life patch for the 2000 PC release of *The Grinch*: borderless widescreen at modern resolutions, Xbox controller support, and a fix for the Whoville / Power Plant freeze.
+A quality-of-life patch for the 2000 PC release of *The Grinch*: borderless widescreen at modern resolutions, Xbox and DualSense controller support with vibration, and a fix for the Whoville / Power Plant freeze.
 
 ![Whoville](screenshots/whoville.png)
 
@@ -40,6 +40,21 @@ Back up your originals first. You need your own copy of the game; no game data i
 - Left stick: free-angle analog with a ~27% dead zone. Speed ramps smoothly up to full at 70% push, with the run animation at every speed.
 - Stick directions use 22.5° sectors, so climbing (Octopus device) and letting go of ledges work like the D-pad.
 - D-pad moves at full speed.
+
+### DualSense (PlayStation 5) controller
+- Works directly over USB or Bluetooth, no extra software needed. Same layout and stick feel as the Xbox controller: Cross = A, Circle = B, Square = X, Triangle = Y, Create = Back, Options = Start.
+- If an Xbox controller is also connected, the game uses that one.
+
+### Button prompts
+- In-game help boxes show the key, Xbox button or PlayStation button for whichever device you used last, and switch live.
+
+### Vibration
+- Damage, death, the action button, smashing gifts and firing eggs (Xbox and DualSense). Off while playing on the keyboard.
+
+### 4K and Windows display scaling
+- Menu text no longer overlaps when Windows display scaling is above 100%.
+- The game now renders at your real desktop resolution at any scaling setting.
+- Fixed trees, gadget pictures and other large objects being upside down or missing at 4K.
 
 ### Crash / freeze fix
 - Fixed the Whoville and Power Plant hang and the freeze when smashing gifts and snowmen. The game ran out of its fixed pool of 580 object slots and then deliberately looped forever; the pool is now 780 slots.

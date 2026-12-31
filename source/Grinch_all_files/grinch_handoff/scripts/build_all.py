@@ -14,5 +14,8 @@ run(os.path.join(S, "build_pool_grow.py"), t, os.path.join(out, "TheGrinch_final
 run(os.path.join(S, "build_diag_log.py"), os.path.join(out, "TheGrinch_final.exe"), t)
 run(os.path.join(S, "build_trap_int3.py"), t, os.path.join(out, "TheGrinch_final_DEBUG.exe"))
 os.remove(t)
+for n in ("TheGrinch_final", "TheGrinch_final_DEBUG"):      # last step: pad / DualSense / vibration / prompts / DPI (see build_pad.py)
+    run(os.path.join(S, "build_pad.py"), os.path.join(out, n + ".exe"), os.path.join(out, n.replace("final", "v2") + "_TEST.exe"))
+run(os.path.join(S, "build_pad.py"), os.path.join(out, "TheGrinch_final.exe"), os.path.join(out, "TheGrinch_scaling_fix_only_TEST.exe"), "--dpi-only")
 run(os.path.join(S, "build_video_menu_men.py"), menu_in, os.path.join(out, "menu.men"))
 print("done ->", out)

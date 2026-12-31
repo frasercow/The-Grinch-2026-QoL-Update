@@ -1,0 +1,3 @@
+# game files: the menu must keep its original CRLF line endings, or the build scripts reject it
+*.men -text
+*.exe binary

@@ -56,3 +56,16 @@ Final files: TheGrinch_final.exe (everyday), TheGrinch_final_DEBUG.exe (log + cr
  - Config file: bin\config.pc (renderer, language, size, details). Deleting it resets settings.
  - Save files: bin\Savegame<N>.dat (764 bytes).
  - Your game's folder needs menu.men from this set for the menus to match the exe.
+
+== Keyboard fix (2026-11-21) ==
+Keyboard movement walked in place: the analog-axis patch zeroed the axes for non-stick packets. Non-stick input (keyboard, and D-pad if sent that way) now uses the original forced full-tilt axes again. Stick (type 0x73) path unchanged.
+
+== Version 2.0 (2026-12-31) - released, play-tested (exe: builds/v2_test/TheGrinch_v2_TEST.exe) ==
+- Menu text no longer grows with Windows display scaling (overlapping menu labels at 125%-225%). The font size was taken from the Windows DPI setting; it is now fixed.
+- The game now sees the real desktop size at any scaling. Before, a 4K desktop at 225% could be reported as 1707x960 and the picture was stretched up to 4K.
+- DualSense / DualSense Edge work directly, USB or Bluetooth, no extra software. Same layout and stick feel as the Xbox pad (Cross = A, Circle = B, Square = X, Triangle = Y, Create = Back, Options = Start). If an Xbox pad is also connected, the Xbox pad is used.
+- Help boxes name the button of the device in use (keyboard key, Xbox button or PlayStation button) and switch as soon as another device is used.
+- Vibration: taking damage (stronger for bigger hits), death, action button, gift smashed, egg fired. Off while playing on the keyboard, paused, or in menus.
+- Xbox input is unchanged (bit-identical to the previous version in 1,600+ test cases). menu.men is unchanged.
+- Fixed: at 4K some things were upside down or missing (large trees in Who Forest, the gadget picture while switching). An old 16-bit number overflowed for anything drawn larger than about 1.4x at 2160 lines. This bug was always in the game at real 4K.
+- Vibration made stronger and longer, using both motors.

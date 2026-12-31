@@ -1,6 +1,6 @@
 # The Grinch (2000 PC) - handoff (final state, 2026-11-18)
 
-**Tester:** near-zero coding experience, Windows 11, AMD GPU, 4K TV. Tests every build personally.
+**Testing:** every build is play-tested by hand on Windows 11.
 **Preferred working style:** minimal targeted changes, risks flagged before touching working code, test-driven, one change per test build, originals never overwritten.
 **Status:** final build played through the whole game with no crashes. Everything below is DONE and user-tested unless marked otherwise.
 
@@ -14,6 +14,8 @@
 Inputs: `builds/current/TheGrinch_borderlessMenu_TEST.exe` (SHA-256 240312744dd5855d3e13b4ad11dbf8bcde5962a1011663fa30fe9619469df403) and `builds/original_menu_as_uploaded.men`.
 Chain: `build_xinput.py` (calls `build_video_menu.build`: splash skip base + video menu + egg cap + OpenGL pin + level-of-detail binding, then XInput/analog stick) -> `build_pool_grow.py` (+200 slots) -> optional `build_diag_log.py` -> `build_trap_int3.py`. `build_video_menu_men.py` makes menu.men.
 Outputs are byte-identical to the files the user tested (verified by SHA): TheGrinch_final.exe, TheGrinch_final_DEBUG.exe, menu.men.
+
+**Version 2.0 (current release = TheGrinch_v2_TEST.exe):** notes section 24. `build_all.py` also writes TheGrinch_v2_TEST.exe, TheGrinch_v2_DEBUG_TEST.exe and TheGrinch_scaling_fix_only_TEST.exe (needs gcc with -m32 and binutils). Tests: `emu_pad_test.py` and `emu_matrix_test.py`, both `<v2.exe> <final.exe>`.
 
 ## Tests (unicorn emulation, run with `python3 -I`, pass an exe path)
 `emu_xinput_test.py` (full XInput path through the game's input packet; model-based stick curve and direction-sector checks), `emu_diag_log_test.py`, `emu_cheats_test.py`, `emu_video_menu_test.py` / `_test2.py` (older, check before relying on them; they pre-date the draw-distance removal and the LOD restore). Emulation does not replace the in-game test.

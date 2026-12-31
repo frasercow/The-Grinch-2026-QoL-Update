@@ -120,14 +120,14 @@ def apply(src):
         add esp, 12
         ret""")
     assert _z.index(b"\xdb\x5c\x24\x04") == 14, _z.hex(); put(C_VT, _z)
-    # digital-branch axis cave: x = b6-0x80, y = 0x80-b7 (clamped), only for stick packets (type 0x73); otherwise 0
+    # digital-branch axis cave: analog axis from packet bytes (type 0x73 only); where the analog axis is 0 the ORIGINAL forced +-127/128 from the direction bits (keyboard / D-pad) is used
     put(C_DAX, asm(C_DAX, f"""
         mov al, byte ptr [ebp+1]
         and al, 0x7f
         cmp al, 0x73
-        jne none
-        movzx eax, byte ptr [ebp+6]
-        sub eax, 0x80
+        jne dig
+        mov al, byte ptr [ebp+6]
+        sub al, 0x80
         mov byte ptr [esi+0xc], al
         movzx eax, byte ptr [ebp+7]
         neg eax
@@ -136,10 +136,24 @@ def apply(src):
         jle ok
         mov eax, 127
     ok: mov byte ptr [esi+0xd], al
-        jmp 0x45b9c8
-    none: mov byte ptr [esi+0xc], 0
-        mov byte ptr [esi+0xd], 0
-        jmp 0x45b9c8"""))
+    done: jmp 0x45b9c8
+    dig: mov al, 0x80
+        test edi, 0x8000
+        jnz sx
+        xor eax, eax
+        test edi, 0x2000
+        jz sx
+        mov al, 0x7f
+    sx: mov byte ptr [esi+0xc], al
+        mov al, 0x7f
+        test edi, 0x1000
+        jnz sy
+        mov al, 0x80
+        test edi, 0x4000
+        jnz sy
+        xor eax, eax
+    sy: mov byte ptr [esi+0xd], al
+        jmp done"""))
     code = f"""
         push ebx
         push esi
